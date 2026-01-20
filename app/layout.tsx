@@ -46,7 +46,7 @@ export const metadata: Metadata = {
       "Plateforme d'analyse financière avancée pour banques et institutions financières. 19 instruments, 10 thèmes d'analyse, reporting en temps réel.",
     images: [
       {
-        url: "/og-image.jpg",
+        url: "/dashboard/financiana_logo.jpeg",
         width: 1200,
         height: 630,
         alt: "Financiana - Analyse Financière",
@@ -76,22 +76,9 @@ export const metadata: Metadata = {
     google: "your-google-verification-code",
   },
   icons: {
-    icon: [
-      {
-        url: "/icon-light-32x32.png",
-        media: "(prefers-color-scheme: light)",
-      },
-      {
-        url: "/icon-dark-32x32.png",
-        media: "(prefers-color-scheme: dark)",
-      },
-      {
-        url: "/icon.svg",
-        type: "image/svg+xml",
-      },
-    ],
-    apple: "/apple-icon.png",
-    shortcut: "/favicon.ico",
+    icon: "/dashboard/favicon.ico",
+    apple: "/dashboard/favicon.ico",
+    shortcut: "/dashboard/favicon.ico",
   },
 };
 
@@ -137,9 +124,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className={`font-sans antialiased`}>
-        {children}
-      </body>
+      <body className={`font-sans antialiased`}>{children}</body>
     </html>
   );
 }

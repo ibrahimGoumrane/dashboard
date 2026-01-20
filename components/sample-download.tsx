@@ -14,7 +14,7 @@ export function SampleDownload() {
 
   const handleSendReport = async () => {
     if (!email || !email.includes("@")) {
-      setError("Please enter a valid email address");
+      setError("Veuillez saisir une adresse e-mail valide");
       return;
     }
 
@@ -37,65 +37,72 @@ export function SampleDownload() {
         setIsSuccess(true);
         setEmail("");
       } else {
-        throw new Error("Failed to send report");
+        throw new Error("Échec de l'envoi du rapport");
       }
     } catch (error) {
-      console.error("Error sending report:", error);
-      setError("Failed to send report. Please try again.");
+      console.error("Erreur lors de l'envoi du rapport:", error);
+      setError("Échec de l'envoi du rapport. Veuillez réessayer.");
     } finally {
       setIsSending(false);
     }
   };
 
   return (
-    <section className="py-24 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-4xl mx-auto">
-        <div className="grid lg:grid-cols-2 gap-12 items-center">
+    <section className="py-32 px-6 sm:px-8 lg:px-12">
+      <div className="max-w-7xl mx-auto">
+        <div className="grid lg:grid-cols-2 gap-16 items-center">
           {/* Left content */}
-          <div className="space-y-6">
-            <h2 className="text-4xl font-bold text-balance">
-              Get Your Sample Report
+          <div className="space-y-8">
+            <h2 className="text-5xl font-bold text-balance md:text-6xl">
+              Obtenez Votre Rapport d'Exemple
             </h2>
-            <p className="text-lg text-muted-foreground leading-relaxed">
-              Enter your email to receive a sample financial analysis report
-              showing exactly how Financiana calculates and presents all 30+
-              financial metrics across Solvency and Performance dimensions. See
-              the professional formatting and comprehensive insights that
-              impress your clients.
+            <p className="text-2xl text-muted-foreground leading-relaxed">
+              Saisissez votre e-mail pour recevoir un rapport d'exemple
+              d'analyse financière montrant exactement comment Financiana
+              calcule et présente plus de 30 indicateurs financiers à travers
+              les dimensions de Solvabilité et Performance. Découvrez le
+              formatage professionnel et les analyses complètes qui
+              impressionnent vos clients.
             </p>
 
             {/* Features list */}
-            <div className="space-y-3 pt-4">
+            <div className="space-y-5 pt-6">
               {[
-                "All 30+ financial ratios calculated automatically",
-                "Solvency & Stability comprehensive analysis",
-                "Performance & Profitability metrics",
-                "Professional Word/Excel export formats",
-                "Ready for immediate client presentation",
+                "Plus de 30 ratios financiers calculés automatiquement",
+                "Analyse complète de Solvabilité et Stabilité",
+                "Indicateurs de Performance et Rentabilité",
+                "Formats d'export professionnels Word/Excel",
+                "Prêt pour présentation immédiate aux clients",
               ].map((feature, index) => (
-                <div key={index} className="flex gap-3 items-start">
-                  <CheckCircle className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
-                  <span className="text-foreground">{feature}</span>
+                <div key={index} className="flex gap-4 items-start">
+                  <CheckCircle className="w-7 h-7 text-primary flex-shrink-0 mt-1" />
+                  <span className="text-xl text-foreground font-medium">
+                    {feature}
+                  </span>
                 </div>
               ))}
             </div>
 
             {/* Email input and send button */}
-            <div className="space-y-4 mt-8">
-              <div className="space-y-2">
+            <div className="space-y-6 mt-12">
+              <div className="space-y-3">
                 <Input
                   type="email"
-                  placeholder="Enter your email address"
+                  placeholder="Saisissez votre adresse e-mail"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full"
+                  className="w-full h-16 text-xl px-6"
                   disabled={isSending}
                 />
-                {error && <p className="text-sm text-destructive">{error}</p>}
+                {error && (
+                  <p className="text-lg text-destructive font-medium">
+                    {error}
+                  </p>
+                )}
                 {isSuccess && (
-                  <p className="text-sm text-green-600 flex items-center gap-2">
-                    <CheckCircle className="w-4 h-4" />
-                    Report sent successfully! Check your email.
+                  <p className="text-lg text-green-600 flex items-center gap-3 font-medium">
+                    <CheckCircle className="w-6 h-6" />
+                    Rapport envoyé avec succès ! Vérifiez votre e-mail.
                   </p>
                 )}
               </div>
@@ -104,60 +111,64 @@ export function SampleDownload() {
                 size="lg"
                 onClick={handleSendReport}
                 disabled={isSending || !email}
-                className="gap-2 w-full sm:w-auto"
+                className="gap-3 w-full sm:w-auto h-16 px-10 text-xl font-semibold"
               >
-                <Send className="w-5 h-5" />
-                {isSending ? "Sending..." : "Send Sample Report"}
+                <Send className="w-7 h-7" />
+                {isSending
+                  ? "Envoi en cours..."
+                  : "Envoyer le Rapport d'Exemple"}
               </Button>
             </div>
           </div>
 
           {/* Right card showcase */}
           <div className="relative">
-            <Card className="border-2 border-primary/20 shadow-xl">
-              <CardContent className="p-8">
-                <div className="space-y-6">
-                  <div className="flex items-center gap-3 pb-4 border-b border-border">
-                    <Mail className="w-8 h-8 text-primary" />
+            <Card className="border-2 border-primary/20 shadow-2xl">
+              <CardContent className="p-12">
+                <div className="space-y-8">
+                  <div className="flex items-center gap-4 pb-6 border-b border-border">
+                    <Mail className="w-12 h-12 text-primary" />
                     <div>
-                      <p className="font-semibold">Financial Analysis Report</p>
-                      <p className="text-sm text-muted-foreground">
-                        Sent directly to your email
+                      <p className="font-bold text-2xl">
+                        Rapport d'Analyse Financière
+                      </p>
+                      <p className="text-lg text-muted-foreground font-medium">
+                        Envoyé directement à votre e-mail
                       </p>
                     </div>
                   </div>
 
-                  <div className="space-y-3 text-sm">
+                  <div className="space-y-6 text-lg">
                     <div>
-                      <p className="text-muted-foreground font-medium mb-3">
-                        Solidité (Solvency)
+                      <p className="text-muted-foreground font-bold mb-4 text-xl">
+                        Solidité (Solvabilité)
                       </p>
-                      <div className="space-y-2">
-                        <div className="flex justify-between text-xs">
-                          <span>Current Liquidity Ratio</span>
+                      <div className="space-y-3">
+                        <div className="flex justify-between text-lg font-medium">
+                          <span>Ratio de Liquidité Courante</span>
                         </div>
-                        <div className="flex justify-between text-xs">
-                          <span>Financial Independence</span>
+                        <div className="flex justify-between text-lg font-medium">
+                          <span>Indépendance Financière</span>
                         </div>
-                        <div className="flex justify-between text-xs">
-                          <span>Risk Coverage</span>
+                        <div className="flex justify-between text-lg font-medium">
+                          <span>Couverture des Risques</span>
                         </div>
                       </div>
                     </div>
 
-                    <div className="pt-3 border-t border-border">
-                      <p className="text-muted-foreground font-medium mb-3">
-                        Performance (Profitability)
+                    <div className="pt-4 border-t border-border">
+                      <p className="text-muted-foreground font-bold mb-4 text-xl">
+                        Performance (Rentabilité)
                       </p>
-                      <div className="space-y-2">
-                        <div className="flex justify-between text-xs">
-                          <span>Financial Profitability</span>
+                      <div className="space-y-3">
+                        <div className="flex justify-between text-lg font-medium">
+                          <span>Rentabilité Financière</span>
                         </div>
-                        <div className="flex justify-between text-xs">
-                          <span>Operational Profitability</span>
+                        <div className="flex justify-between text-lg font-medium">
+                          <span>Rentabilité Opérationnelle</span>
                         </div>
-                        <div className="flex justify-between text-xs">
-                          <span>ROE</span>
+                        <div className="flex justify-between text-lg font-medium">
+                          <span>Rendement des Capitaux Propres</span>
                         </div>
                       </div>
                     </div>
@@ -167,7 +178,7 @@ export function SampleDownload() {
             </Card>
 
             {/* Decorative element */}
-            <div className="absolute -bottom-6 -right-6 w-24 h-24 bg-gradient-to-br from-primary/20 to-secondary/20 rounded-lg blur-xl" />
+            <div className="absolute -bottom-8 -right-8 w-32 h-32 bg-gradient-to-br from-primary/20 to-secondary/20 rounded-lg blur-xl" />
           </div>
         </div>
       </div>

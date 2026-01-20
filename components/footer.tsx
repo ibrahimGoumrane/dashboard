@@ -5,7 +5,7 @@ export function Footer() {
         <div className="flex flex-col items-center justify-center gap-4 text-center">
           <div className="flex items-center gap-2">
             <img
-              src="/financiana_logo.jpeg"
+              src="/dashboard/financiana_logo.jpeg"
               alt="Financiana Logo"
               className="h-8 w-8 rounded-lg object-cover"
             />

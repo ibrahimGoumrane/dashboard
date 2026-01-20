@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useId } from "react";
 
 interface ThemeData {
   id: string;
@@ -14,7 +14,7 @@ interface ThemeData {
 
 interface RadarChartProps {
   themes: ThemeData[];
-  color?: string;
+  color?: string; // Global default color
   title?: string;
 }
 
@@ -24,22 +24,52 @@ export function RadarChart({
   title,
 }: RadarChartProps) {
   const [hoveredPoint, setHoveredPoint] = useState<number | null>(null);
+  const chartId = useId(); // Generate unique ID to prevent gradient conflicts
 
   const size = 300;
   const center = size / 2;
   const maxRadius = size / 2 - 55;
   const numPoints = themes.length;
 
+  // Helper to determine color based on props OR score
+  const resolveColor = (theme: ThemeData) => {
+    // 1. Use explicit color if provided
+    if (theme.color) return theme.color;
+
+    // 2. Use explicit severity if provided
+    if (theme.severite) {
+      switch (theme.severite) {
+        case "excellent":
+        case "good":
+          return "#10b981"; // green
+        case "warning":
+          return "#f59e0b"; // amber
+        case "critical":
+          return "#ef4444"; // red
+      }
+    }
+
+    // 3. Fallback: Calculate based on score (The logic you pasted at the end)
+    if (theme.score >= 7.5) return "#10b981"; // green
+    if (theme.score >= 5) return "#f59e0b"; // amber
+    return "#ef4444"; // red
+  };
+
   const points = useMemo(() => {
     return themes.map((theme, i) => {
       const angle = (Math.PI * 2 * i) / numPoints - Math.PI / 2;
       const radius = (theme.score / 10) * maxRadius;
+      
+      // Resolve the specific color for this point immediately
+      const pointColor = resolveColor(theme);
+
       return {
         x: center + radius * Math.cos(angle),
         y: center + radius * Math.sin(angle),
         labelX: center + (maxRadius + 35) * Math.cos(angle),
         labelY: center + (maxRadius + 35) * Math.sin(angle),
         angle,
+        pointColor, // Store the resolved color
         ...theme,
       };
     });
@@ -51,21 +81,6 @@ export function RadarChart({
 
   const gridLevels = [2, 4, 6, 8, 10];
 
-  const getSeverityColor = (severite?: string) => {
-    switch (severite) {
-      case "excellent":
-        return "#10b981";
-      case "good":
-        return "#3b82f6";
-      case "warning":
-        return "#f59e0b";
-      case "critical":
-        return "#ef4444";
-      default:
-        return color;
-    }
-  };
-
   return (
     <div className="flex flex-col items-center relative">
       {title && (
@@ -73,26 +88,73 @@ export function RadarChart({
       )}
       <svg width={size} height={size} className="overflow-visible">
         <defs>
-          <linearGradient
-            id={`gradient-${color.replace("#", "")}`}
-            x1="0%"
-            y1="0%"
-            x2="100%"
-            y2="100%"
+          {/* Main Global Chart Gradient */}
+          <radialGradient
+            id={`gradient-${chartId}-main`}
+            cx="50%"
+            cy="50%"
+            r="70%"
           >
-            <stop offset="0%" stopColor={color} stopOpacity="0.4" />
-            <stop offset="100%" stopColor={color} stopOpacity="0.1" />
-          </linearGradient>
-          <filter id="glow">
-            <feGaussianBlur stdDeviation="3" result="coloredBlur" />
+            <stop offset="0%" stopColor={color} stopOpacity="0.6" />
+            <stop offset="50%" stopColor={color} stopOpacity="0.3" />
+            <stop offset="100%" stopColor={color} stopOpacity="0.05" />
+          </radialGradient>
+
+          {/* Dynamic Gradients for each point based on their resolved color */}
+          {points.map((point, i) => (
+             <radialGradient key={i} id={`gradient-${chartId}-${i}`} cx="50%" cy="50%" r="50%">
+               <stop offset="0%" stopColor={point.pointColor} stopOpacity="0.8" />
+               <stop offset="100%" stopColor={point.pointColor} stopOpacity="0.3" />
+             </radialGradient>
+          ))}
+
+          {/* Enhanced glow effect */}
+          <filter id={`glow-${chartId}`} x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="4" result="coloredBlur" />
             <feMerge>
               <feMergeNode in="coloredBlur" />
               <feMergeNode in="SourceGraphic" />
             </feMerge>
           </filter>
+
+          {/* Shimmer effect */}
+          <filter id={`shimmer-${chartId}`}>
+            <feGaussianBlur stdDeviation="1" result="coloredBlur" />
+            <feOffset dx="1" dy="1" result="offset" in="coloredBlur" />
+            <feMerge>
+              <feMergeNode in="offset" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+
+          {/* Line Gradient */}
+           <linearGradient
+            id={`line-gradient-${chartId}`}
+            x1="0%"
+            y1="0%"
+            x2="100%"
+            y2="100%"
+          >
+            <stop offset="0%" stopColor="#10b981" stopOpacity="0.2" />
+            <stop offset="50%" stopColor="#f59e0b" stopOpacity="0.3" />
+            <stop offset="100%" stopColor="#ef4444" stopOpacity="0.2" />
+          </linearGradient>
+
+          {/* Grid Gradient */}
+          <linearGradient
+            id={`grid-gradient-${chartId}`}
+            x1="0%"
+            y1="0%"
+            x2="100%"
+            y2="100%"
+          >
+            <stop offset="0%" stopColor="#10b981" stopOpacity="0.4" />
+            <stop offset="50%" stopColor="#f59e0b" stopOpacity="0.3" />
+            <stop offset="100%" stopColor="#ef4444" stopOpacity="0.4" />
+          </linearGradient>
         </defs>
 
-        {/* Grid circles with gradient */}
+        {/* Grid circles */}
         {gridLevels.map((value) => (
           <circle
             key={value}
@@ -100,14 +162,17 @@ export function RadarChart({
             cy={center}
             r={(value / 10) * maxRadius}
             fill="none"
-            stroke="currentColor"
-            strokeWidth="1"
-            className="text-muted-foreground/20"
-            strokeDasharray={value === 10 ? "none" : "4,4"}
+            stroke={value === 10 ? `url(#grid-gradient-${chartId})` : "currentColor"}
+            strokeWidth={value === 10 ? "2" : "1"}
+            className={
+              value === 10 ? "text-primary/30" : "text-muted-foreground/15"
+            }
+            strokeDasharray={value === 10 ? "none" : "3,6"}
+            opacity={value === 10 ? 0.6 : 0.4}
           />
         ))}
 
-        {/* Grid lines to each theme point */}
+        {/* Grid lines */}
         {points.map((point, i) => (
           <line
             key={i}
@@ -115,53 +180,94 @@ export function RadarChart({
             y1={center}
             x2={center + maxRadius * Math.cos(point.angle)}
             y2={center + maxRadius * Math.sin(point.angle)}
-            stroke="currentColor"
-            strokeWidth="1"
-            className="text-muted-foreground/15"
+            stroke={`url(#line-gradient-${chartId})`}
+            strokeWidth="1.5"
+            opacity="0.3"
           />
         ))}
 
-        {/* Data polygon with gradient fill */}
+        {/* Data polygon */}
         <path
           d={pathData}
-          fill={`url(#gradient-${color.replace("#", "")})`}
+          fill={`url(#gradient-${chartId}-main)`}
           stroke={color}
-          strokeWidth="2.5"
+          strokeWidth="3"
           strokeLinejoin="round"
-          filter="url(#glow)"
+          strokeLinecap="round"
+          filter={`url(#glow-${chartId})`}
+          style={{
+            // Note: SVG doesn't support CSS 'background', handled via fill above
+            // but we can keep dropshadows here if needed
+          }}
         />
 
-        {/* Data points - interactive */}
+        {/* Data points */}
         {points.map((point, i) => {
-          const pointColor = point.color || getSeverityColor(point.severite);
           const isHovered = hoveredPoint === i;
           return (
             <g key={i}>
-              {/* Outer glow on hover */}
+              {/* Pulse effect on hover */}
               {isHovered && (
-                <circle
-                  cx={point.x}
-                  cy={point.y}
-                  r="12"
-                  fill={pointColor}
-                  opacity="0.3"
-                />
+                <>
+                  <circle
+                    cx={point.x}
+                    cy={point.y}
+                    r="16"
+                    fill={point.pointColor}
+                    opacity="0.2"
+                  >
+                    <animate
+                      attributeName="r"
+                      values="16;20;16"
+                      dur="2s"
+                      repeatCount="indefinite"
+                    />
+                    <animate
+                      attributeName="opacity"
+                      values="0.2;0.1;0.2"
+                      dur="2s"
+                      repeatCount="indefinite"
+                    />
+                  </circle>
+                  <circle
+                    cx={point.x}
+                    cy={point.y}
+                    r="12"
+                    fill={`url(#gradient-${chartId}-${i})`}
+                    opacity="0.4"
+                  />
+                </>
               )}
+              
+              {/* Main point */}
               <circle
                 cx={point.x}
                 cy={point.y}
-                r={isHovered ? "7" : "5"}
-                fill={pointColor}
+                r={isHovered ? "8" : "6"}
+                fill={`url(#gradient-${chartId}-${i})`}
                 stroke="white"
-                strokeWidth="2.5"
-                className="cursor-pointer transition-all duration-200"
+                strokeWidth={isHovered ? "3" : "2.5"}
+                className="cursor-pointer transition-all duration-300"
                 onMouseEnter={() => setHoveredPoint(i)}
                 onMouseLeave={() => setHoveredPoint(null)}
+                filter={isHovered ? `url(#shimmer-${chartId})` : "none"}
                 style={{
                   filter: isHovered
-                    ? "drop-shadow(0 0 6px " + pointColor + ")"
-                    : "none",
+                    ? `drop-shadow(0 0 8px ${point.pointColor}) drop-shadow(0 0 16px ${point.pointColor}40)`
+                    : "drop-shadow(0 2px 4px #00000020)",
+                  transform: isHovered ? "scale(1.1)" : "scale(1)",
+                  transformOrigin: `${point.x}px ${point.y}px`,
                 }}
+              />
+              
+              {/* Inner highlight */}
+              <circle
+                cx={point.x}
+                cy={point.y}
+                r={isHovered ? "3" : "2"}
+                fill="white"
+                opacity={isHovered ? "0.8" : "0.6"}
+                className="pointer-events-none transition-all duration-300"
               />
             </g>
           );
@@ -184,7 +290,9 @@ export function RadarChart({
               y={point.labelY}
               textAnchor={textAnchor}
               dominantBaseline="middle"
-              className={`text-xs font-medium transition-all duration-200 ${isHovered ? "fill-foreground font-bold" : "fill-muted-foreground"}`}
+              className={`text-xs font-medium transition-all duration-200 ${
+                isHovered ? "fill-foreground font-bold" : "fill-muted-foreground"
+              }`}
               onMouseEnter={() => setHoveredPoint(i)}
               onMouseLeave={() => setHoveredPoint(null)}
               style={{ cursor: "pointer" }}
@@ -213,44 +321,42 @@ export function RadarChart({
       {/* Tooltip */}
       {hoveredPoint !== null && points[hoveredPoint] && (
         <div
-          className="absolute z-50 pointer-events-none animate-in fade-in-0 zoom-in-95 duration-150"
+          className="absolute z-50 pointer-events-none animate-in fade-in-0 zoom-in-95 slide-in-from-bottom-2 duration-200"
           style={{
             left: "50%",
-            bottom: "-10px",
+            bottom: "-20px",
             transform: "translateX(-50%)",
           }}
         >
           <div
-            className="bg-popover/95 backdrop-blur-md border border-border/50 rounded-xl shadow-2xl p-4 min-w-[280px] max-w-[320px]"
+            className="bg-popover/95 backdrop-blur-md border border-border/50 rounded-xl shadow-2xl p-8 min-w-[400px] max-w-[500px]"
             style={{
-              borderLeft: `4px solid ${points[hoveredPoint].color || getSeverityColor(points[hoveredPoint].severite)}`,
+              borderLeft: `4px solid ${points[hoveredPoint].pointColor}`,
             }}
           >
-            <div className="flex items-center justify-between mb-2">
-              <h4 className="font-bold text-base">
+            <div className="flex items-center justify-between mb-5">
+              <h4 className="font-bold text-2xl">
                 {points[hoveredPoint].name}
               </h4>
               <span
-                className="text-sm font-bold px-2 py-0.5 rounded-full"
+                className="text-lg font-bold px-4 py-2.5 rounded-full"
                 style={{
-                  backgroundColor: `${points[hoveredPoint].color || getSeverityColor(points[hoveredPoint].severite)}20`,
-                  color:
-                    points[hoveredPoint].color ||
-                    getSeverityColor(points[hoveredPoint].severite),
+                  backgroundColor: `${points[hoveredPoint].pointColor}20`,
+                  color: points[hoveredPoint].pointColor,
                 }}
               >
                 {points[hoveredPoint].score.toFixed(1)}/10
               </span>
             </div>
             {points[hoveredPoint].interpretation && (
-              <p className="text-sm text-foreground/80 mb-2 leading-relaxed">
+              <p className="text-lg text-foreground/80 mb-4 leading-relaxed">
                 {points[hoveredPoint].interpretation}
               </p>
             )}
             {points[hoveredPoint].recommendation && (
-              <div className="pt-2 border-t border-border/50">
-                <p className="text-xs text-muted-foreground flex items-start gap-1.5">
-                  <span className="text-amber-500 mt-0.5">💡</span>
+              <div className="pt-4 border-t border-border/50">
+                <p className="text-base text-muted-foreground flex items-start gap-3">
+                  <span className="text-amber-500 mt-0.5 text-lg">💡</span>
                   <span>{points[hoveredPoint].recommendation}</span>
                 </p>
               </div>
